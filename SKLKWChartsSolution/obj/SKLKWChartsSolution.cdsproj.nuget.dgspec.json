@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\SKLKWChartsSolution\\SKLKWChartsSolution.cdsproj": {}
+  },
+  "projects": {
+    "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\SKLKWChartsSolution\\SKLKWChartsSolution.cdsproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\SKLKWChartsSolution\\SKLKWChartsSolution.cdsproj",
+        "projectName": "SKLKWChartsSolution",
+        "projectPath": "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\SKLKWChartsSolution\\SKLKWChartsSolution.cdsproj",
+        "packagesPath": "C:\\Users\\luiz.malmonge\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\SKLKWChartsSolution\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\luiz.malmonge\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net462"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net462": {
+            "targetAlias": "net462",
+            "projectReferences": {
+              "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\SKLKW_DesktopApp_Charts.pcfproj": {
+                "projectPath": "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\SKLKW_DesktopApp_Charts.pcfproj"
+              }
+            }
+          }
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net462": {
+          "targetAlias": "net462",
+          "dependencies": {
+            "Microsoft.NETFramework.ReferenceAssemblies": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.0, )"
+            },
+            "Microsoft.PowerApps.MSBuild.Solution": {
+              "target": "Package",
+              "version": "[1.*, )"
+            }
+          }
+        }
+      }
+    },
+    "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\SKLKW_DesktopApp_Charts.pcfproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\SKLKW_DesktopApp_Charts.pcfproj",
+        "projectName": "SKLKW_DesktopApp_Charts",
+        "projectPath": "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\SKLKW_DesktopApp_Charts.pcfproj",
+        "packagesPath": "C:\\Users\\luiz.malmonge\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\luiz.malmonge\\Schuller\\SKLKW_DesktopApp_Charts\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\luiz.malmonge\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net462"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net462": {
+            "targetAlias": "net462",
+            "projectReferences": {}
+          }
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net462": {
+          "targetAlias": "net462",
+          "dependencies": {
+            "Microsoft.NETFramework.ReferenceAssemblies": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.0, )"
+            },
+            "Microsoft.PowerApps.MSBuild.Pcf": {
+              "target": "Package",
+              "version": "[1.*, )"
+            }
+          }
+        }
+      }
+    }
+  }
+}

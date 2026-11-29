@@ -1,0 +1,2 @@
+C:\Users\luiz.malmonge\Schuller\SKLKW_DesktopApp_Charts\SKLKWChartsSolution\obj\Debug\SKLKWChartsSolution.cdsproj.AssemblyReference.cache
+C:\Users\luiz.malmonge\Schuller\SKLKW_DesktopApp_Charts\SKLKWChartsSolution\obj\Debug\SKLKWChartsSolution.cdsproj.CoreCompileInputs.cache

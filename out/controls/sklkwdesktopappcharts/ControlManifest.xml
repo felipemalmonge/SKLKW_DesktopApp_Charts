@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<manifest>
+  <control namespace="Schueller" constructor="sklkwdesktopappcharts" version="0.0.2" display-name-key="sklkwdesktopappcharts" description-key="sklkwdesktopappcharts description" control-type="virtual" api-version="1.3.18">
+    <external-service-usage enabled="false"/>
+    <property name="userName" display-name-key="User Name" description-key="Name displayed in the dashboard greeting" of-type="SingleLine.Text" usage="input" required="false"/>
+    <property name="language" display-name-key="Language" description-key="UI language: EN (English, default) or DE (German)" of-type="SingleLine.Text" usage="input" required="false"/>
+    <property name="selectedDateRange" display-name-key="Selected Date Range" description-key="Date range chosen in the dropdown (e.g. last30)" of-type="SingleLine.Text" usage="output"/>
+    <property name="refreshCount" display-name-key="Refresh Count" description-key="Increments every time the refresh button is clicked" of-type="Whole.None" usage="output"/>
+    <property name="viewAllClicked" display-name-key="View All Clicked" description-key="Key of the card whose View all link was last clicked (dispo, shipment, garage, damageReport)" of-type="SingleLine.Text" usage="output"/>
+    <property name="selectedRecordId" display-name-key="Selected Record Id" description-key="Id of the record last clicked in the Latest records table" of-type="SingleLine.Text" usage="output"/>
+    <data-set name="records" display-name-key="Records" description-key="Bind to a collection of records. Expected columns: ID, Source, Status (text), CreatedBy, Created (datetime). When not bound, mock data is shown."/>
+    <resources>
+      <code path="bundle.js" order="1"/>
+      <platform-library name="React" version="16.14.0"/>
+      <platform-library name="Fluent" version="9.46.2"/>
+    </resources>
+    <feature-usage/>
+    <built-by name="pac" version="1.51.1"/>
+  </control>
+</manifest>

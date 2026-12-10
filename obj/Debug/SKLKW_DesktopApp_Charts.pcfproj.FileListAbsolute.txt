@@ -1,0 +1,2 @@
+C:\Users\luiz.malmonge\Schuller\SKLKW_DesktopApp_Charts\obj\Debug\SKLKW_DesktopApp_Charts.pcfproj.AssemblyReference.cache
+C:\Users\luiz.malmonge\Schuller\SKLKW_DesktopApp_Charts\obj\Debug\SKLKW_DesktopApp_Charts.pcfproj.CoreCompileInputs.cache

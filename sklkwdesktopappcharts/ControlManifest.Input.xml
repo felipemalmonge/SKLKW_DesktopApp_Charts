@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest>
-  <control namespace="Schueller" constructor="sklkwdesktopappcharts" version="0.0.3" display-name-key="sklkwdesktopappcharts" description-key="sklkwdesktopappcharts description" control-type="virtual" >
+  <control namespace="Schueller" constructor="sklkwdesktopappcharts" version="0.0.4" display-name-key="sklkwdesktopappcharts" description-key="sklkwdesktopappcharts description" control-type="virtual" >
     <!--external-service-usage node declares whether this 3rd party PCF control is using external service or not, if yes, this control will be considered as premium and please also add the external domain it is using.
     If it is not using any external service, please set the enabled="false" and DO NOT add any domain below. The "enabled" will be false by default.
     Example1:
@@ -24,6 +24,9 @@
     <property name="refreshCount" display-name-key="Refresh Count" description-key="Increments every time the refresh button is clicked" of-type="Whole.None" usage="output" />
     <property name="viewAllClicked" display-name-key="View All Clicked" description-key="Key of the card whose View all link was last clicked (dispo, shipment, garage, damageReport)" of-type="SingleLine.Text" usage="output" />
     <property name="selectedRecordId" display-name-key="Selected Record Id" description-key="Id of the record last clicked in the Latest records table" of-type="SingleLine.Text" usage="output" />
+    <property name="selectedRecordSource" display-name-key="Selected Record Source" description-key="Original Source value of the selected record" of-type="SingleLine.Text" usage="output" />
+    <property name="selectedSourceRecordId" display-name-key="Selected Source Record Id" description-key="Original numeric ID of the selected record as text" of-type="SingleLine.Text" usage="output" />
+    <property name="recordSelectionCount" display-name-key="Record Selection Count" description-key="Increments each time a record is selected" of-type="Whole.None" usage="output" />
     <data-set name="records" display-name-key="Records" description-key="Bind to a collection of records. Expected columns: ID, Source, Status (text), CreatedBy, Created (datetime). When not bound, mock data is shown." />
     <!--
       Property node's of-type attribute can be of-type-group attribute.

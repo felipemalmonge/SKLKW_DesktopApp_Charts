@@ -13,7 +13,7 @@ export interface RecordsTableProps {
     /** null = no status filter */
     statusFilter: StatusKey | null;
     onClearStatusFilter: () => void;
-    onRecordClick: (recordId: string) => void;
+    onRecordClick: (record: RecordItem) => void;
 }
 
 const PAGE_SIZE = 10;
@@ -294,7 +294,7 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
                         visible.map((r) => {
                             const pill = STATUS_PILL[r.status];
                             return (
-                                <tr key={r.id} className={styles.row} onClick={() => onRecordClick(r.id)}>
+                                <tr key={r.id} className={styles.row} onClick={() => onRecordClick(r)}>
                                     <td className={mergeClasses(styles.td, styles.tdId)}>{r.id}</td>
                                     <td className={styles.td}>{strings.sources[r.sourceKey] ?? r.sourceLabel}</td>
                                     <td className={styles.td}>

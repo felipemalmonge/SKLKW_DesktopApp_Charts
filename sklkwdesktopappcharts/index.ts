@@ -12,6 +12,9 @@ export class sklkwdesktopappcharts implements ComponentFramework.ReactControl<II
     private refreshCount = 0;
     private viewAllClicked = "";
     private selectedRecordId = "";
+    private selectedRecordSource = "";
+    private selectedSourceRecordId = "";
+    private recordSelectionCount = 0;
     private pageSizeSet = false;
 
     public init(
@@ -51,8 +54,11 @@ export class sklkwdesktopappcharts implements ComponentFramework.ReactControl<II
                 this.viewAllClicked = cardKey;
                 this.notifyOutputChanged();
             },
-            onRecordSelect: (recordId: string) => {
-                this.selectedRecordId = recordId;
+            onRecordSelect: (record) => {
+                this.selectedRecordId = record.id;
+                this.selectedRecordSource = record.originalSource;
+                this.selectedSourceRecordId = record.sourceRecordId;
+                this.recordSelectionCount += 1;
                 this.notifyOutputChanged();
             },
         };
@@ -65,6 +71,9 @@ export class sklkwdesktopappcharts implements ComponentFramework.ReactControl<II
             refreshCount: this.refreshCount,
             viewAllClicked: this.viewAllClicked,
             selectedRecordId: this.selectedRecordId,
+            selectedRecordSource: this.selectedRecordSource,
+            selectedSourceRecordId: this.selectedSourceRecordId,
+            recordSelectionCount: this.recordSelectionCount,
         };
     }
 

@@ -82,13 +82,15 @@ export function readDatasetRecords(dataset: DataSet | undefined): RecordItem[] |
     if (!sourceCol || !statusCol) return null;
 
     const idCol = resolveColumn(dataset, COLUMN_ALIASES.id);
+    const sourceRecordIdCol = resolveColumn(dataset, ["id"]);
     const createdByCol = resolveColumn(dataset, COLUMN_ALIASES.createdBy);
     const createdOnCol = resolveColumn(dataset, COLUMN_ALIASES.createdOn);
 
     const items: RecordItem[] = [];
     for (const recordId of dataset.sortedRecordIds) {
         const row = dataset.records[recordId];
-        const source = SOURCE_MAP[normalize(readString(row, sourceCol))];
+        const originalSource = readString(row, sourceCol);
+        const source = SOURCE_MAP[normalize(originalSource)];
         const status = STATUS_MAP[normalize(readString(row, statusCol))];
         if (!source || !status) continue; // unknown source/status: skip the row
 
@@ -101,10 +103,18 @@ export function readDatasetRecords(dataset: DataSet | undefined): RecordItem[] |
             }
         }
 
+        const rawSourceRecordId = sourceRecordIdCol ? row.getValue(sourceRecordIdCol) : null;
+        const sourceRecordId = typeof rawSourceRecordId === "number" && Number.isSafeInteger(rawSourceRecordId)
+            ? String(rawSourceRecordId)
+            : typeof rawSourceRecordId === "string" && /^\d+$/.test(rawSourceRecordId.trim())
+                ? rawSourceRecordId.trim()
+                : "";
         items.push({
             id: (idCol ? readString(row, idCol) : "") || recordId,
             sourceKey: source.key,
             sourceLabel: source.label,
+            originalSource,
+            sourceRecordId,
             status,
             createdBy: createdByCol ? readString(row, createdByCol) : "",
             createdOn,

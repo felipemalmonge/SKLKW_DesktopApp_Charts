@@ -92,6 +92,8 @@ export interface RecordItem {
     id: string;
     sourceKey: string;
     sourceLabel: string;
+    originalSource: string;
+    sourceRecordId: string;
     status: StatusKey;
     createdBy: string;
     createdOn: Date;
@@ -162,6 +164,8 @@ export function getMockRecords(rangeKey: string): RecordItem[] {
                     id: `${ID_PREFIX[card.key]}-${createdOn.getFullYear()}-${String(seq--).padStart(5, "0")}`,
                     sourceKey: card.key,
                     sourceLabel: card.title,
+                    originalSource: "",
+                    sourceRecordId: "",
                     status,
                     createdBy: MOCK_USERS[Math.floor(rand() * MOCK_USERS.length)],
                     createdOn,

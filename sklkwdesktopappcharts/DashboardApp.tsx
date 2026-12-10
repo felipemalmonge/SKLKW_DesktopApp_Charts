@@ -38,7 +38,7 @@ export interface DashboardAppProps {
     onRangeChange: (rangeKey: string) => void;
     onRefresh: () => void;
     onViewAll: (cardKey: string) => void;
-    onRecordSelect: (recordId: string) => void;
+    onRecordSelect: (record: RecordItem) => void;
     width?: number;
 }
 

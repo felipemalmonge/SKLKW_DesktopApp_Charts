@@ -57,3 +57,68 @@ test("preserves existing English and German source aliases", () => {
     assert.equal(records.filter((item) => item.sourceKey === "shipment").length, 2);
     assert.equal(records.filter((item) => item.sourceKey === "damageReport").length, 2);
 });
+
+test("keeps the original source and SharePoint ID separate from CustomID", () => {
+    const values = { CustomID: "GCI-2026-00063", ID: 63, Source: "Werkstatt", StatusValue: "New" };
+    const row = {
+        getFormattedValue: (column) => column === "ID" ? "63" : String(values[column] ?? ""),
+        getValue: (column) => values[column],
+    };
+    const records = readDatasetRecords({
+        loading: false,
+        columns: Object.keys(values).map((name) => ({ name })),
+        sortedRecordIds: ["dataset-key"],
+        records: { "dataset-key": row },
+    });
+    assert.equal(records[0].id, "GCI-2026-00063");
+    assert.equal(records[0].originalSource, "Werkstatt");
+    assert.equal(records[0].sourceRecordId, "63");
+});
+
+test("does not substitute CustomID when the source ID is missing", () => {
+    const records = readDatasetRecords(datasetFor([["Dispo", "New", 1]]));
+    assert.equal(records[0].sourceRecordId, "");
+    assert.equal(records[0].originalSource, "Dispo");
+});
+
+test("notifies each row click without treating other actions as record selections", () => {
+    const indexSource = fs.readFileSync(path.join(__dirname, "..", "sklkwdesktopappcharts", "index.ts"), "utf8");
+    const indexOutput = ts.transpileModule(indexSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+    const controlExports = {};
+    const dependencies = {
+        "./DashboardApp": { DashboardApp: () => null },
+        "./datasetAdapter": { readDatasetRecords: () => [] },
+        "./i18n": { parseLanguage: () => "en" },
+        "./mockData": { DEFAULT_RANGE_KEY: "last30" },
+        react: { createElement: (_component, props) => props },
+    };
+    vm.runInNewContext(indexOutput, {
+        exports: controlExports,
+        require: (name) => {
+            if (!dependencies[name]) throw new Error(`Unexpected dependency: ${name}`);
+            return dependencies[name];
+        },
+    });
+    const control = new controlExports.sklkwdesktopappcharts();
+    let notifications = 0;
+    const context = {
+        mode: { trackContainerResize: () => {} },
+        parameters: {
+            records: { loading: false, paging: { hasNextPage: false, setPageSize: () => {} } },
+            userName: { raw: "User" },
+            language: { raw: "en" },
+        },
+    };
+    control.init(context, () => notifications++, {});
+    const props = control.updateView(context);
+    const record = { id: "GCI-63", originalSource: "Werkstatt", sourceRecordId: "63" };
+    props.onRecordSelect(record);
+    props.onRecordSelect(record);
+    props.onRefresh();
+    const outputs = control.getOutputs();
+    assert.equal(outputs.selectedRecordId, "GCI-63");
+    assert.equal(outputs.selectedRecordSource, "Werkstatt");
+    assert.equal(outputs.selectedSourceRecordId, "63");
+    assert.equal(outputs.recordSelectionCount, 2);
+    assert.equal(notifications, 3);
+});

@@ -13,4 +13,7 @@ export interface IOutputs {
     refreshCount?: number;
     viewAllClicked?: string;
     selectedRecordId?: string;
+    selectedRecordSource?: string;
+    selectedSourceRecordId?: string;
+    recordSelectionCount?: number;
 }

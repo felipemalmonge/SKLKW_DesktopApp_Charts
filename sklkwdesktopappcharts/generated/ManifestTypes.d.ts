@@ -6,6 +6,7 @@
 export interface IInputs {
     userName: ComponentFramework.PropertyTypes.StringProperty;
     language: ComponentFramework.PropertyTypes.StringProperty;
+    isOpeningRecord: ComponentFramework.PropertyTypes.TwoOptionsProperty;
     records: ComponentFramework.PropertyTypes.DataSet;
 }
 export interface IOutputs {

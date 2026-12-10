@@ -81,7 +81,7 @@ test("does not substitute CustomID when the source ID is missing", () => {
     assert.equal(records[0].originalSource, "Dispo");
 });
 
-test("notifies each row click without treating other actions as record selections", () => {
+function loadControl() {
     const indexSource = fs.readFileSync(path.join(__dirname, "..", "sklkwdesktopappcharts", "index.ts"), "utf8");
     const indexOutput = ts.transpileModule(indexSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
     const controlExports = {};
@@ -89,7 +89,11 @@ test("notifies each row click without treating other actions as record selection
         "./DashboardApp": { DashboardApp: () => null },
         "./datasetAdapter": { readDatasetRecords: () => [] },
         "./i18n": { parseLanguage: () => "en" },
-        "./mockData": { DEFAULT_RANGE_KEY: "last30" },
+        "./mockData": {
+            DEFAULT_RANGE_KEY: "last30",
+            DATE_RANGES: [{ key: "last30" }, { key: "allTime" }],
+            STATUS_KEYS: ["newCount", "inProgress", "waitForResponse", "closed"],
+        },
         react: { createElement: (_component, props) => props },
     };
     vm.runInNewContext(indexOutput, {
@@ -99,16 +103,26 @@ test("notifies each row click without treating other actions as record selection
             return dependencies[name];
         },
     });
-    const control = new controlExports.sklkwdesktopappcharts();
-    let notifications = 0;
-    const context = {
-        mode: { trackContainerResize: () => {} },
+    return controlExports.sklkwdesktopappcharts;
+}
+
+function createContext(setControlState = () => true) {
+    return {
+        mode: { trackContainerResize: () => {}, setControlState },
         parameters: {
             records: { loading: false, paging: { hasNextPage: false, setPageSize: () => {} } },
             userName: { raw: "User" },
             language: { raw: "en" },
+            isOpeningRecord: { raw: false },
         },
     };
+}
+
+test("notifies each row click without treating other actions as record selections", () => {
+    const Control = loadControl();
+    const control = new Control();
+    let notifications = 0;
+    const context = createContext();
     control.init(context, () => notifications++, {});
     const props = control.updateView(context);
     const record = { id: "GCI-63", originalSource: "Werkstatt", sourceRecordId: "63" };
@@ -121,4 +135,55 @@ test("notifies each row click without treating other actions as record selection
     assert.equal(outputs.selectedSourceRecordId, "63");
     assert.equal(outputs.recordSelectionCount, 2);
     assert.equal(notifications, 3);
+});
+
+test("restores filters and search after the control is recreated", () => {
+    const Control = loadControl();
+    let savedState;
+    const context = createContext((state) => {
+        savedState = state;
+        return true;
+    });
+    const control = new Control();
+    control.init(context, () => {}, {});
+    const props = control.updateView(context);
+    props.onRangeChange("allTime");
+    props.onFilterChange("garage", "inProgress");
+    props.onSearchChange("ticket");
+
+    const restored = new Control();
+    restored.init(context, () => {}, savedState);
+    const restoredProps = restored.updateView(context);
+    assert.equal(restoredProps.defaultRangeKey, "allTime");
+    assert.equal(restoredProps.defaultSource, "garage");
+    assert.equal(restoredProps.defaultStatusFilter, "inProgress");
+    assert.equal(restoredProps.defaultSearch, "ticket");
+});
+
+test("passes loading state from the host to the dashboard", () => {
+    const Control = loadControl();
+    const context = createContext();
+    const control = new Control();
+    control.init(context, () => {}, {});
+    assert.equal(control.updateView(context).isOpeningRecord, false);
+    context.parameters.isOpeningRecord.raw = true;
+    assert.equal(control.updateView(context).isOpeningRecord, true);
+    context.parameters.isOpeningRecord.raw = false;
+    assert.equal(control.updateView(context).isOpeningRecord, false);
+});
+
+test("initializes without saved state or the optional loading property", () => {
+    const Control = loadControl();
+    for (const state of [null, undefined]) {
+        const context = createContext();
+        delete context.parameters.isOpeningRecord;
+        const control = new Control();
+        control.init(context, () => {}, state);
+        const props = control.updateView(context);
+        assert.equal(props.defaultRangeKey, "last30");
+        assert.equal(props.defaultSource, null);
+        assert.equal(props.defaultStatusFilter, null);
+        assert.equal(props.defaultSearch, "");
+        assert.equal(props.isOpeningRecord, false);
+    }
 });

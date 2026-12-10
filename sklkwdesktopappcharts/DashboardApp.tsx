@@ -11,6 +11,7 @@ import {
     MenuList,
     MenuItemRadio,
     MenuProps,
+    Spinner,
 } from "@fluentui/react-components";
 import { DonutChart, DonutSegment } from "./DonutChart";
 import { RecordsTable } from "./RecordsTable";
@@ -35,7 +36,13 @@ export interface DashboardAppProps {
     /** Records coming from the canvas collection; null = not bound, use mock data. */
     liveRecords: RecordItem[] | null;
     defaultRangeKey: string;
+    defaultSource: string | null;
+    defaultStatusFilter: StatusKey | null;
+    defaultSearch: string;
+    isOpeningRecord: boolean;
     onRangeChange: (rangeKey: string) => void;
+    onFilterChange: (source: string | null, status: StatusKey | null) => void;
+    onSearchChange: (search: string) => void;
     onRefresh: () => void;
     onViewAll: (cardKey: string) => void;
     onRecordSelect: (record: RecordItem) => void;
@@ -62,6 +69,7 @@ const STATUS_META: { key: keyof StatusCounts; color: string }[] = [
 
 const useStyles = makeStyles({
     root: {
+        position: "relative",
         fontFamily: "'Open Sans', 'Segoe UI', sans-serif",
         backgroundColor: "#F5F4F2",
         padding: "20px 24px",
@@ -69,6 +77,18 @@ const useStyles = makeStyles({
         width: "100%",
         height: "100%",
         overflow: "auto",
+    },
+    loadingOverlay: {
+        position: "absolute",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "rgba(255, 255, 255, 0.75)",
+        zIndex: 1,
     },
     header: {
         display: "flex",
@@ -310,7 +330,13 @@ export const DashboardApp: React.FC<DashboardAppProps> = ({
     language,
     liveRecords,
     defaultRangeKey,
+    defaultSource,
+    defaultStatusFilter,
+    defaultSearch,
+    isOpeningRecord,
     onRangeChange,
+    onFilterChange,
+    onSearchChange,
     onRefresh,
     onViewAll,
     onRecordSelect,
@@ -321,8 +347,14 @@ export const DashboardApp: React.FC<DashboardAppProps> = ({
     const [spinning, setSpinning] = React.useState(false);
 
     // Shared chart <-> list state
-    const [selectedSource, setSelectedSource] = React.useState<string | null>(null);
-    const [statusFilter, setStatusFilter] = React.useState<StatusKey | null>(null);
+    const [selectedSource, setSelectedSource] = React.useState<string | null>(defaultSource);
+    const [statusFilter, setStatusFilter] = React.useState<StatusKey | null>(defaultStatusFilter);
+
+    const updateFilter = (source: string | null, status: StatusKey | null) => {
+        setSelectedSource(source);
+        setStatusFilter(status);
+        onFilterChange(source, status);
+    };
 
     const records = React.useMemo(
         () => (liveRecords ? filterByRange(liveRecords, rangeKey) : getMockRecords(rangeKey)),
@@ -353,37 +385,38 @@ export const DashboardApp: React.FC<DashboardAppProps> = ({
 
     /** Card click: toggle source filter (clicking the selected card again shows All). */
     const handleCardSelect = (cardKey: string) => {
-        setSelectedSource((prev) => (prev === cardKey ? null : cardKey));
-        setStatusFilter(null);
+        updateFilter(selectedSource === cardKey ? null : cardKey, null);
     };
 
     /** Legend click: filter by that card's source AND status (toggle). */
     const handleStatusClick = (cardKey: string, status: StatusKey) => {
         if (selectedSource === cardKey && statusFilter === status) {
-            setStatusFilter(null);
+            updateFilter(cardKey, null);
         } else {
-            setSelectedSource(cardKey);
-            setStatusFilter(status);
+            updateFilter(cardKey, status);
         }
     };
 
     /** Tab click in the table: sync back to the cards. */
     const handleSourceChange = (sourceKey: string | null) => {
-        setSelectedSource(sourceKey);
-        setStatusFilter(null);
+        updateFilter(sourceKey, null);
     };
 
     /** "View all": select that source and clear status, plus notify the host app. */
     const handleViewAll = (cardKey: string) => {
-        setSelectedSource(cardKey);
-        setStatusFilter(null);
+        updateFilter(cardKey, null);
         onViewAll(cardKey);
     };
 
     return (
         <FluentProvider theme={webLightTheme} style={{ width: "100%", height: "100%", background: "transparent" }}>
             <style>{"@keyframes sklkw-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }"}</style>
-            <div className={styles.root}>
+            <div className={styles.root} aria-busy={isOpeningRecord}>
+                {isOpeningRecord && (
+                    <div className={styles.loadingOverlay} role="status" aria-live="polite">
+                        <Spinner label={strings.openingRecord} />
+                    </div>
+                )}
                 <div className={styles.header}>
                     <div>
                         <h1 className={styles.greeting}>{strings.greeting(userName)}</h1>
@@ -445,7 +478,9 @@ export const DashboardApp: React.FC<DashboardAppProps> = ({
                     activeSource={selectedSource}
                     onSourceChange={handleSourceChange}
                     statusFilter={statusFilter}
-                    onClearStatusFilter={() => setStatusFilter(null)}
+                    onClearStatusFilter={() => updateFilter(selectedSource, null)}
+                    defaultSearch={defaultSearch}
+                    onSearchChange={onSearchChange}
                     onRecordClick={onRecordSelect}
                 />
             </div>

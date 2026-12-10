@@ -26,6 +26,7 @@ export interface LocaleStrings {
     showing: (shown: number, total: number) => string;
     showMore: string;
     refresh: string;
+    openingRecord: string;
     filterByStatus: (statusLabel: string) => string;
     clearStatusFilter: string;
     formatDate: (d: Date) => string;
@@ -73,6 +74,7 @@ const EN: LocaleStrings = {
     showing: (shown, total) => `Showing ${shown} of ${total} records`,
     showMore: "Show more",
     refresh: "Refresh",
+    openingRecord: "Opening record...",
     filterByStatus: (label) => `Filter list by ${label}`,
     clearStatusFilter: "Clear status filter",
     formatDate: (d) =>
@@ -116,6 +118,7 @@ const DE: LocaleStrings = {
     showing: (shown, total) => `${shown} von ${total} Einträgen angezeigt`,
     showMore: "Mehr anzeigen",
     refresh: "Aktualisieren",
+    openingRecord: "Eintrag wird geöffnet...",
     filterByStatus: (label) => `Liste nach ${label} filtern`,
     clearStatusFilter: "Statusfilter entfernen",
     formatDate: (d) =>

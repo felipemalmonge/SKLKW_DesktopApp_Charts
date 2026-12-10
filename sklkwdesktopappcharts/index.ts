@@ -2,7 +2,7 @@ import { IInputs, IOutputs } from "./generated/ManifestTypes";
 import { DashboardApp, DashboardAppProps } from "./DashboardApp";
 import { readDatasetRecords } from "./datasetAdapter";
 import { parseLanguage } from "./i18n";
-import { DEFAULT_RANGE_KEY } from "./mockData";
+import { DATE_RANGES, DEFAULT_RANGE_KEY, STATUS_KEYS, StatusKey } from "./mockData";
 import * as React from "react";
 
 export class sklkwdesktopappcharts implements ComponentFramework.ReactControl<IInputs, IOutputs> {
@@ -16,6 +16,9 @@ export class sklkwdesktopappcharts implements ComponentFramework.ReactControl<II
     private selectedSourceRecordId = "";
     private recordSelectionCount = 0;
     private pageSizeSet = false;
+    private selectedSource: string | null = null;
+    private statusFilter: StatusKey | null = null;
+    private search = "";
 
     public init(
         context: ComponentFramework.Context<IInputs>,
@@ -23,7 +26,27 @@ export class sklkwdesktopappcharts implements ComponentFramework.ReactControl<II
         state: ComponentFramework.Dictionary
     ): void {
         this.notifyOutputChanged = notifyOutputChanged;
+        if (typeof state?.rangeKey === "string" && DATE_RANGES.some((range) => range.key === state.rangeKey)) {
+            this.selectedDateRange = state.rangeKey;
+        }
+        if (typeof state?.selectedSource === "string" &&
+            ["dispo", "shipment", "garage", "damageReport"].includes(state.selectedSource)) {
+            this.selectedSource = state.selectedSource;
+        }
+        const status = STATUS_KEYS.find((key) => key === state?.statusFilter);
+        if (status) this.statusFilter = status;
+        if (typeof state?.search === "string") this.search = state.search;
         context.mode.trackContainerResize(true);
+    }
+
+    private saveState(context: ComponentFramework.Context<IInputs>): void {
+        const saved = context.mode.setControlState({
+            rangeKey: this.selectedDateRange,
+            selectedSource: this.selectedSource,
+            statusFilter: this.statusFilter,
+            search: this.search,
+        });
+        if (!saved) console.warn("Dashboard filters could not be saved for this session.");
     }
 
     public updateView(context: ComponentFramework.Context<IInputs>): React.ReactElement {
@@ -42,9 +65,23 @@ export class sklkwdesktopappcharts implements ComponentFramework.ReactControl<II
             language: parseLanguage(context.parameters.language.raw),
             liveRecords: readDatasetRecords(dataset),
             defaultRangeKey: this.selectedDateRange,
+            defaultSource: this.selectedSource,
+            defaultStatusFilter: this.statusFilter,
+            defaultSearch: this.search,
+            isOpeningRecord: context.parameters.isOpeningRecord?.raw === true,
             onRangeChange: (rangeKey: string) => {
                 this.selectedDateRange = rangeKey;
+                this.saveState(context);
                 this.notifyOutputChanged();
+            },
+            onFilterChange: (source: string | null, status: StatusKey | null) => {
+                this.selectedSource = source;
+                this.statusFilter = status;
+                this.saveState(context);
+            },
+            onSearchChange: (search: string) => {
+                this.search = search;
+                this.saveState(context);
             },
             onRefresh: () => {
                 this.refreshCount += 1;

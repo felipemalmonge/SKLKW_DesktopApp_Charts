@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest>
-  <control namespace="Schueller" constructor="sklkwdesktopappcharts" version="0.0.4" display-name-key="sklkwdesktopappcharts" description-key="sklkwdesktopappcharts description" control-type="virtual" >
+  <control namespace="Schueller" constructor="sklkwdesktopappcharts" version="0.0.6" display-name-key="sklkwdesktopappcharts" description-key="sklkwdesktopappcharts description" control-type="virtual" >
     <!--external-service-usage node declares whether this 3rd party PCF control is using external service or not, if yes, this control will be considered as premium and please also add the external domain it is using.
     If it is not using any external service, please set the enabled="false" and DO NOT add any domain below. The "enabled" will be false by default.
     Example1:
@@ -20,6 +20,7 @@
     <!-- property node identifies a specific, configurable piece of data that the control expects from CDS -->
     <property name="userName" display-name-key="User Name" description-key="Name displayed in the dashboard greeting" of-type="SingleLine.Text" usage="input" required="false" />
     <property name="language" display-name-key="Language" description-key="UI language: EN (English, default) or DE (German)" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="isOpeningRecord" display-name-key="Is Opening Record" description-key="Shows a loading indicator while the app opens a record" of-type="TwoOptions" usage="input" required="false" />
     <property name="selectedDateRange" display-name-key="Selected Date Range" description-key="Date range chosen in the dropdown (e.g. last30)" of-type="SingleLine.Text" usage="output" />
     <property name="refreshCount" display-name-key="Refresh Count" description-key="Increments every time the refresh button is clicked" of-type="Whole.None" usage="output" />
     <property name="viewAllClicked" display-name-key="View All Clicked" description-key="Key of the card whose View all link was last clicked (dispo, shipment, garage, damageReport)" of-type="SingleLine.Text" usage="output" />

@@ -13,6 +13,8 @@ export interface RecordsTableProps {
     /** null = no status filter */
     statusFilter: StatusKey | null;
     onClearStatusFilter: () => void;
+    defaultSearch: string;
+    onSearchChange: (search: string) => void;
     onRecordClick: (record: RecordItem) => void;
 }
 
@@ -200,10 +202,12 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
     onSourceChange,
     statusFilter,
     onClearStatusFilter,
+    defaultSearch,
+    onSearchChange,
     onRecordClick,
 }) => {
     const styles = useStyles();
-    const [search, setSearch] = React.useState("");
+    const [search, setSearch] = React.useState(defaultSearch);
     const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
 
     // Reset paging whenever a filter changes.
@@ -268,7 +272,10 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
                         className={styles.searchInput}
                         placeholder={strings.searchPlaceholder}
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            onSearchChange(e.target.value);
+                        }}
                     />
                 </div>
             </div>

@@ -81,13 +81,13 @@ test("does not substitute CustomID when the source ID is missing", () => {
     assert.equal(records[0].originalSource, "Dispo");
 });
 
-function loadControl() {
+function loadControl(datasetReader = () => []) {
     const indexSource = fs.readFileSync(path.join(__dirname, "..", "sklkwdesktopappcharts", "index.ts"), "utf8");
     const indexOutput = ts.transpileModule(indexSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
     const controlExports = {};
     const dependencies = {
         "./DashboardApp": { DashboardApp: () => null },
-        "./datasetAdapter": { readDatasetRecords: () => [] },
+        "./datasetAdapter": { readDatasetRecords: datasetReader },
         "./i18n": { parseLanguage: () => "en" },
         "./mockData": {
             DEFAULT_RANGE_KEY: "last30",
@@ -186,4 +186,26 @@ test("initializes without saved state or the optional loading property", () => {
         assert.equal(props.defaultSearch, "");
         assert.equal(props.isOpeningRecord, false);
     }
+});
+
+test("reads updated collection records without resetting the saved filters", () => {
+    const Control = loadControl(readDatasetRecords);
+    const context = createContext();
+    const paging = context.parameters.records.paging;
+    context.parameters.records = { ...datasetFor([["Dispo", "New", 1]]), paging };
+    const control = new Control();
+    control.init(context, () => {}, {});
+    const first = control.updateView(context);
+    assert.equal(first.liveRecords[0].status, "newCount");
+    first.onRangeChange("allTime");
+    first.onFilterChange("dispo", "closed");
+    first.onSearchChange("ticket");
+
+    context.parameters.records = { ...datasetFor([["Dispo", "Closed", 1]]), paging };
+    const refreshed = control.updateView(context);
+    assert.equal(refreshed.liveRecords[0].status, "closed");
+    assert.equal(refreshed.defaultRangeKey, "allTime");
+    assert.equal(refreshed.defaultSource, "dispo");
+    assert.equal(refreshed.defaultStatusFilter, "closed");
+    assert.equal(refreshed.defaultSearch, "ticket");
 });
